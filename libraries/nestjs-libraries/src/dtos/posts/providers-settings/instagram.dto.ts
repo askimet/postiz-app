@@ -19,6 +19,32 @@ export class Collaborators {
   label: string;
 }
 
+export class UserTag {
+  @IsDefined()
+  @IsString()
+  label: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  x?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  y?: number;
+}
+
+export class UserTagsForImage {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UserTag)
+  @IsOptional()
+  tags?: UserTag[];
+}
+
 export class InstagramAudio {
   @IsDefined()
   @IsString()
@@ -80,4 +106,10 @@ export class InstagramDto {
       'Labels the post as AI generated (Instagram shows the "AI info" label). Works for posts, reels, carousels and stories.',
   })
   made_with_ai?: boolean;
+
+  @Type(() => UserTagsForImage)
+  @ValidateNested({ each: true })
+  @IsArray()
+  @IsOptional()
+  user_tags: UserTagsForImage[];
 }
