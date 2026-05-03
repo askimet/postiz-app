@@ -838,7 +838,7 @@ export class InstagramProvider
     const isTrialReel = this.assetBoolean(firstPost.settings.is_trial_reel);
     const madeWithAi = this.assetBoolean(firstPost.settings.made_with_ai);
     const medias = await Promise.all(
-      firstPost?.media?.map(async (m) => {
+      firstPost?.media?.map(async (m, mediaIndex) => {
         const caption =
           firstPost.media?.length === 1
             ? `&caption=${encodeURIComponent(firstPost.message)}`
@@ -916,6 +916,21 @@ export class InstagramProvider
               )}`
             : ``;
 
+        const isVideo = m.path.indexOf('.mp4') > -1;
+        const tagsForThisImage = firstPost?.settings?.user_tags?.[mediaIndex]?.tags;
+        const userTags =
+          tagsForThisImage?.length && !isVideo && !isStory
+            ? `&user_tags=${encodeURIComponent(
+                JSON.stringify(
+                  tagsForThisImage.map((t) => ({
+                    username: t.label,
+                    x: t.x ?? 0.5,
+                    y: t.y ?? 0.5,
+                  }))
+                )
+              )}`
+            : ``;
+
         // Instagram fails container creation with 2207032 now and then and asks
         // to create it again; nothing is published yet, so a new one is safe
         // (not a 'retry' in handleErrors: that would also resend media_publish)
@@ -924,7 +939,7 @@ export class InstagramProvider
           try {
             ({ id: photoId } = await (
               await this.fetch(
-                `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${itemAiGenerated}${trialParams}${audioConfiguration}&access_token=${accessToken}${caption}`,
+                `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${userTags}${itemAiGenerated}${trialParams}${audioConfiguration}&access_token=${accessToken}${caption}`,
                 {
                   method: 'POST',
                 }
