@@ -2,7 +2,7 @@ name: Build Custom Multi-Arch Image
 
 on:
   push:
-    branches: [custom-v226]
+    branches: [custom-v2262]
   workflow_dispatch:
 
 env:
@@ -78,6 +78,6 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:custom-arm64 \
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:custom-amd64
           docker buildx imagetools create \
-            --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:custom-v226 \
+            --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:custom-v2262 \
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:custom-arm64 \
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:custom-amd64
