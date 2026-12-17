@@ -19,6 +19,32 @@ export class Collaborators {
   label: string;
 }
 
+export class UserTag {
+  @IsDefined()
+  @IsString()
+  label: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  x?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  y?: number;
+}
+
+export class UserTagsForImage {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UserTag)
+  @IsOptional()
+  tags?: UserTag[];
+}
+
 export class InstagramAudio {
   @IsDefined()
   @IsString()
@@ -72,7 +98,6 @@ export class InstagramDto {
   @ValidateNested()
   @IsOptional()
   audio?: InstagramAudio;
-
   @IsOptional()
   @IsBoolean()
   @JSONSchema({
@@ -88,4 +113,10 @@ export class InstagramDto {
       'Adds the "Paid partnership" label to the post. Only for Instagram channels connected with Facebook Business (provider "instagram"); ignored for Instagram Standalone. Requires branded content tools to be enabled on the Instagram account.',
   })
   paid_partnership?: boolean;
+
+  @Type(() => UserTagsForImage)
+  @ValidateNested({ each: true })
+  @IsArray()
+  @IsOptional()
+  user_tags: UserTagsForImage[];
 }
